@@ -114,7 +114,7 @@ local function startFly(spd)
 	stopFly()
 	local _, hum, root = rig()
 	if not hum or not root then
-		pushLog("sin personaje aun", Color3.fromRGB(255, 195, 105))
+		pushLog("no character yet", Color3.fromRGB(255, 195, 105))
 		return
 	end
 
@@ -215,52 +215,52 @@ local function addCmd(name, desc, fn)
 	table.insert(cfg.cmdMeta, { name = k, desc = desc })
 end
 
-addCmd("fly", "Volar [vel|off]", function(a)
+addCmd("fly", "Fly [speed|off]", function(a)
 	if a[1] == "off" then stopFly()
 	elseif tonumber(a[1]) then startFly(tonumber(a[1]))
 	else if cfg.fly then stopFly() else startFly() end end
 end)
-addCmd("unfly", "Quitar vuelo", function() stopFly() end)
-addCmd("flyspeed", "Velocidad vuelo [num]", function(a)
+addCmd("unfly", "Stop flying", function() stopFly() end)
+addCmd("flyspeed", "Fly speed [num]", function(a)
 	if tonumber(a[1]) then cfg.flySpeed = math.clamp(tonumber(a[1]), 5, 500) end
 end)
-addCmd("speed", "Velocidad caminar [num]", function(a)
+addCmd("speed", "Walk speed [num]", function(a)
 	cfg.walkSpeed = math.clamp(tonumber(a[1]) or 32, 0, 500)
 	local _, hum = rig()
 	if hum then hum.WalkSpeed = cfg.walkSpeed end
 end)
-addCmd("resetspeed", "Velocidad normal (16)", function()
+addCmd("resetspeed", "Reset walk speed (16)", function()
 	cfg.walkSpeed = 16
 	local _, hum = rig()
 	if hum then hum.WalkSpeed = 16 end
 end)
-addCmd("jp", "Fuerza salto [num]", function(a)
+addCmd("jp", "Jump power [num]", function(a)
 	cfg.jumpPower = math.clamp(tonumber(a[1]) or 80, 0, 400)
 	local _, hum = rig()
 	if hum then hum.UseJumpPower = true; hum.JumpPower = cfg.jumpPower end
 end)
-addCmd("resetjp", "Salto normal (50)", function()
+addCmd("resetjp", "Reset jump power (50)", function()
 	cfg.jumpPower = 50
 	local _, hum = rig()
 	if hum then hum.JumpPower = 50 end
 end)
-addCmd("hipheight", "Altura cadera [num]", function(a)
+addCmd("hipheight", "Hip height [num]", function(a)
 	cfg.hipHeight = math.clamp(tonumber(a[1]) or 0, -10, 100)
 	local _, hum = rig()
 	if hum then hum.HipHeight = cfg.hipHeight end
 end)
-addCmd("resethh", "Altura cadera 0", function()
+addCmd("resethh", "Reset hip height (0)", function()
 	cfg.hipHeight = 0
 	local _, hum = rig()
 	if hum then hum.HipHeight = 0 end
 end)
-addCmd("noclip", "Atravesar muros [on|off]", function(a)
+addCmd("noclip", "Walk through walls [on|off]", function(a)
 	if a[1] == "on" then setNoclip(true)
 	elseif a[1] == "off" then setNoclip(false)
 	else setNoclip(not cfg.noclip) end
 end)
-addCmd("unnoclip", "Quitar noclip", function() setNoclip(false) end)
-addCmd("swim", "Nadar en aire", function()
+addCmd("unnoclip", "Disable noclip", function() setNoclip(false) end)
+addCmd("swim", "Air swim toggle", function()
 	cfg.swim = not cfg.swim
 	local _, hum = rig()
 	if hum then
@@ -268,30 +268,30 @@ addCmd("swim", "Nadar en aire", function()
 		if cfg.swim then hum:ChangeState(Enum.HumanoidStateType.Swimming) end
 	end
 end)
-addCmd("spin", "Girar personaje [vel]", function(a) cfg.spinSpeed = tonumber(a[1]) or 20 end)
-addCmd("unspin", "Dejar de girar", function() cfg.spinSpeed = 0 end)
-addCmd("infjump", "Salto infinito", function() cfg.infJump = not cfg.infJump end)
-addCmd("noinfjump", "Quitar salto infinito", function() cfg.infJump = false end)
-addCmd("freeze", "Congelar posicion", function()
+addCmd("spin", "Spin character [speed]", function(a) cfg.spinSpeed = tonumber(a[1]) or 20 end)
+addCmd("unspin", "Stop spinning", function() cfg.spinSpeed = 0 end)
+addCmd("infjump", "Infinite jump", function() cfg.infJump = not cfg.infJump end)
+addCmd("noinfjump", "Disable infinite jump", function() cfg.infJump = false end)
+addCmd("freeze", "Freeze position", function()
 	cfg.freeze = true
 	local _, _, root = rig()
 	if root then root.Anchored = true end
 end)
-addCmd("unfreeze", "Descongelar", function()
+addCmd("unfreeze", "Unfreeze position", function()
 	cfg.freeze = false
 	local _, _, root = rig()
 	if root then root.Anchored = false end
 end)
-addCmd("sit", "Sentar personaje", function()
+addCmd("sit", "Sit character", function()
 	cfg.sit = not cfg.sit
 	local _, hum = rig()
 	if hum then hum.Sit = cfg.sit end
 end)
-addCmd("jumpnow", "Saltar ahora", function()
+addCmd("jumpnow", "Jump now", function()
 	local _, hum = rig()
 	if hum then hum.Jump = true end
 end)
-addCmd("platform", "Crear plataforma abajo", function()
+addCmd("platform", "Spawn platform below", function()
 	local _, _, root = rig()
 	if not root then return end
 	local p = Instance.new("Part")
@@ -301,12 +301,12 @@ addCmd("platform", "Crear plataforma abajo", function()
 	p.CFrame = root.CFrame * CFrame.new(0, -3.5, 0)
 	p.Parent = Workspace
 end)
-addCmd("clearplatforms", "Borrar plataformas", function()
+addCmd("clearplatforms", "Remove platforms", function()
 	for _, o in ipairs(Workspace:GetChildren()) do
 		if o.Name == "GBY_Plat" then o:Destroy() end
 	end
 end)
-addCmd("float", "Piso flotante", function()
+addCmd("float", "Floating floor", function()
 	cfg.float = not cfg.float
 	if not cfg.float and floatPart then floatPart:Destroy(); floatPart = nil
 	elseif cfg.float and not floatPart then
@@ -318,727 +318,9 @@ addCmd("float", "Piso flotante", function()
 		floatPart.Parent = Workspace
 	end
 end)
-addCmd("unfloat", "Quitar piso flotante", function()
+addCmd("unfloat", "Disable floating floor", function()
 	cfg.float = false
 	if floatPart then floatPart:Destroy(); floatPart = nil end
 end)
-addCmd("airwalk", "Caminar en aire", function() cfg.airWalk = not cfg.airWalk end)
-addCmd("unairwalk", "Quitar airwalk", function() cfg.airWalk = false end)
-addCmd("jetpack", "Impulso al saltar", function() cfg.jetpack = not cfg.jetpack end)
-addCmd("nojetpack", "Quitar jetpack", function() cfg.jetpack = false end)
-addCmd("bhop", "Bunnyhop auto", function() cfg.bhop = not cfg.bhop end)
-addCmd("nobhop", "Quitar bhop", function() cfg.bhop = false end)
-addCmd("autojump", "Salto automatico", function() cfg.autoJump = not cfg.autoJump end)
-addCmd("dash", "Impulso adelante [fuerza]", function(a)
-	local pwr = tonumber(a[1]) or 85
-	local _, _, root = rig()
-	local cam = Workspace.CurrentCamera
-	if root then
-		local look = cam and cam.CFrame.LookVector or root.CFrame.LookVector
-		root.AssemblyLinearVelocity = look.Unit * pwr + Vector3.new(0, 18, 0)
-	end
-end)
-addCmd("up", "Subir [studs]", function(a)
-	local _, _, root = rig()
-	if root then root.CFrame = root.CFrame + Vector3.new(0, tonumber(a[1]) or 25, 0) end
-end)
-addCmd("down", "Bajar [studs]", function(a)
-	local _, _, root = rig()
-	if root then root.CFrame = root.CFrame - Vector3.new(0, tonumber(a[1]) or 25, 0) end
-end)
-addCmd("forward", "Avanzar [studs]", function(a)
-	local _, _, root = rig()
-	if root then root.CFrame = root.CFrame + (root.CFrame.LookVector * (tonumber(a[1]) or 20)) end
-end)
-addCmd("zerovel", "Frenar velocidad", function()
-	local _, _, root = rig()
-	if root then
-		root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-		root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-	end
-end)
-addCmd("clicktp", "TP con Ctrl+Click", function() cfg.clickTp = not cfg.clickTp end)
-addCmd("noclicktp", "Quitar clicktp", function() cfg.clickTp = false end)
-addCmd("setwp", "Guardar punto [nombre]", function(a)
-	local _, _, root = rig()
-	if root then cfg.waypoints[string.lower(a[1] or "home")] = root.CFrame end
-end)
-addCmd("tpwp", "Ir a punto [nombre]", function(a)
-	local cf = cfg.waypoints[string.lower(a[1] or "home")]
-	local _, _, root = rig()
-	if cf and root then root.CFrame = cf end
-end)
-addCmd("delwp", "Borrar punto [nombre]", function(a) cfg.waypoints[string.lower(a[1] or "home")] = nil end)
-addCmd("tp", "TP a jugador [nombre]", function(a)
-	local t = findPlr(a[1])
-	local _, _, root = rig()
-	if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") and root then
-		root.CFrame = t.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
-	end
-end)
-addCmd("orbit", "Ir cerca de jugador [nombre]", function(a)
-	local t = findPlr(a[1])
-	local _, _, root = rig()
-	if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") and root then
-		root.CFrame = t.Character.HumanoidRootPart.CFrame * CFrame.new(math.random(-6, 6), 1, math.random(-6, 6))
-	end
-end)
-addCmd("tptool", "Herramienta TP", function()
-	local bp = lp:FindFirstChildOfClass("Backpack")
-	if not bp then return end
-	local tool = Instance.new("Tool")
-	tool.Name = "GBY_TPTool"
-	tool.RequiresHandle = false
-	tool.Parent = bp
-	tool.Activated:Connect(function()
-		local m = lp:GetMouse()
-		local _, _, root = rig()
-		if m and m.Hit and root then root.CFrame = CFrame.new(m.Hit.Position + Vector3.new(0, 3, 0)) end
-	end)
-end)
-addCmd("respawn", "Reaparecer", function()
-	local _, hum = rig()
-	if hum then hum.Health = 0 end
-end)
-addCmd("refresh", "Reaparecer en mismo lugar", function()
-	local _, hum, root = rig()
-	if not hum or not root then return end
-	local old = root.CFrame
-	hum.Health = 0
-	local c
-	c = lp.CharacterAdded:Connect(function(nc)
-		c:Disconnect()
-		local nr = nc:WaitForChild("HumanoidRootPart", 5)
-		if nr then nr.CFrame = old end
-	end)
-end)
-addCmd("god", "Mantener vida cliente", function() cfg.god = true end)
-addCmd("ungod", "Quitar god cliente", function() cfg.god = false end)
-addCmd("heal", "Curar al maximo", function()
-	local _, hum = rig()
-	if hum then hum.Health = hum.MaxHealth end
-end)
-addCmd("suicide", "Reiniciar vida a 0", function()
-	local _, hum = rig()
-	if hum then hum.Health = 0 end
-end)
-addCmd("invisible", "Hacer invisible (local)", function()
-	local c = rig()
-	if not c then return end
-	for _, d in ipairs(c:GetDescendants()) do
-		if d:IsA("BasePart") or d:IsA("Decal") then d.LocalTransparencyModifier = 1 end
-	end
-end)
-addCmd("visible", "Hacer visible (local)", function()
-	local c = rig()
-	if not c then return end
-	for _, d in ipairs(c:GetDescendants()) do
-		if d:IsA("BasePart") or d:IsA("Decal") then d.LocalTransparencyModifier = 0 end
-	end
-end)
-addCmd("scale", "Escala personaje [num]", function(a)
-	local c = rig()
-	local s = math.clamp(tonumber(a[1]) or 1, 0.2, 5)
-	if c and c.ScaleTo then c:ScaleTo(s) end
-end)
-addCmd("bighead", "Cabeza grande [mult]", function(a)
-	local c = rig()
-	local head = c and c:FindFirstChild("Head")
-	if head then head.Size = Vector3.new(2, 2, 2) * (tonumber(a[1]) or 2.2) end
-end)
-addCmd("normalhead", "Cabeza normal", function()
-	local c = rig()
-	local head = c and c:FindFirstChild("Head")
-	if head then head.Size = Vector3.new(2, 1, 1) end
-end)
-addCmd("tiny", "Tamano pequeno", function()
-	local c = rig()
-	if c and c.ScaleTo then c:ScaleTo(0.45) end
-end)
-addCmd("giant", "Tamano gigante", function()
-	local c = rig()
-	if c and c.ScaleTo then c:ScaleTo(2.2) end
-end)
-addCmd("normalscale", "Escala normal (1)", function()
-	local c = rig()
-	if c and c.ScaleTo then c:ScaleTo(1) end
-end)
-addCmd("ragdoll", "Estado ragdoll", function()
-	local _, hum = rig()
-	if hum then hum:ChangeState(Enum.HumanoidStateType.Ragdoll) end
-end)
-addCmd("getup", "Levantar personaje", function()
-	local _, hum = rig()
-	if hum then hum:ChangeState(Enum.HumanoidStateType.GettingUp) end
-end)
-addCmd("equiptools", "Equipar herramientas", function()
-	local c, hum = rig()
-	local bp = lp:FindFirstChildOfClass("Backpack")
-	if c and hum and bp then
-		for _, t in ipairs(bp:GetChildren()) do
-			if t:IsA("Tool") then hum:EquipTool(t); task.wait(0.05) end
-		end
-	end
-end)
-addCmd("unequip", "Desequipar herramienta", function()
-	local _, hum = rig()
-	if hum then hum:UnequipTools() end
-end)
-addCmd("view", "Ver jugador [nombre]", function(a)
-	local t = findPlr(a[1])
-	local cam = Workspace.CurrentCamera
-	if cam and t and t.Character then
-		cam.CameraSubject = t.Character:FindFirstChildOfClass("Humanoid") or t.Character:FindFirstChild("HumanoidRootPart")
-	end
-end)
-addCmd("unview", "Camara a ti mismo", function()
-	local cam = Workspace.CurrentCamera
-	local _, hum = rig()
-	if cam and hum then cam.CameraSubject = hum end
-end)
-addCmd("fov", "Campo vision [20-120]", function(a)
-	cfg.fov = math.clamp(tonumber(a[1]) or 70, 20, 120)
-	if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView = cfg.fov end
-end)
-addCmd("resetfov", "FOV normal (70)", function()
-	cfg.fov = 70
-	if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView = 70 end
-end)
-addCmd("camoffset", "Offset camara x y z", function(a)
-	local _, hum = rig()
-	cfg.camOffset = Vector3.new(tonumber(a[1]) or 0, tonumber(a[2]) or 0, tonumber(a[3]) or 0)
-	if hum then hum.CameraOffset = cfg.camOffset end
-end)
-addCmd("rejoin", "Reentrar al servidor", function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end)
-addCmd("serverhop", "Cambiar de servidor", function() TeleportService:Teleport(game.PlaceId, lp) end)
-addCmd("pos", "Ver posicion", function()
-	local _, _, root = rig()
-	if root then
-		local s = string.format("%.1f, %.1f, %.1f", root.Position.X, root.Position.Y, root.Position.Z)
-		pushLog("pos: " .. s, Color3.fromRGB(130, 220, 255))
-	end
-end)
-addCmd("fullbright", "Luz maxima", function()
-	cfg.fullbright = not cfg.fullbright
-	if cfg.fullbright then
-		Lighting.Ambient = Color3.new(1, 1, 1); Lighting.OutdoorAmbient = Color3.new(1, 1, 1); Lighting.Brightness = 2
-	else
-		Lighting.Ambient = cfg.saved.ambient; Lighting.OutdoorAmbient = cfg.saved.outdoor; Lighting.Brightness = cfg.saved.bright
-	end
-end)
-addCmd("nofog", "Quitar niebla", function()
-	cfg.noFog = true; Lighting.FogStart = 1e6; Lighting.FogEnd = 1e6
-	for _, ch in ipairs(Lighting:GetChildren()) do if ch:IsA("Atmosphere") then ch.Density = 0 end end
-end)
-addCmd("restorefog", "Restaurar niebla", function()
-	cfg.noFog = false; Lighting.FogStart = cfg.saved.fogStart; Lighting.FogEnd = cfg.saved.fogEnd
-end)
-addCmd("day", "Hacer de dia", function() cfg.night = false; cfg.day = true; Lighting.ClockTime = 14 end)
-addCmd("night", "Hacer de noche", function() cfg.day = false; cfg.night = true; Lighting.ClockTime = 0 end)
-addCmd("unlocktime", "Hora normal", function() cfg.day = false; cfg.night = false; Lighting.ClockTime = cfg.saved.clock end)
-addCmd("noshadows", "Quitar sombras", function() cfg.noShadows = true; Lighting.GlobalShadows = false end)
-addCmd("shadows", "Activar sombras", function() cfg.noShadows = false; Lighting.GlobalShadows = cfg.saved.shadows end)
-addCmd("resetlighting", "Resetear iluminacion", function()
-	cfg.fullbright = false; cfg.noFog = false; cfg.day = false; cfg.night = false; cfg.noShadows = false
-	Lighting.FogEnd = cfg.saved.fogEnd; Lighting.FogStart = cfg.saved.fogStart; Lighting.ClockTime = cfg.saved.clock
-	Lighting.GlobalShadows = cfg.saved.shadows; Lighting.Ambient = cfg.saved.ambient
-	Lighting.OutdoorAmbient = cfg.saved.outdoor; Lighting.Brightness = cfg.saved.bright
-end)
-addCmd("esp", "Nombres de jugadores", function() cfg.esp = not cfg.esp; refreshEsp() end)
-addCmd("highlight", "Resaltar jugadores", function() cfg.highlight = not cfg.highlight; refreshEsp() end)
-addCmd("unesp", "Quitar ESP", function() cfg.esp = false; cfg.highlight = false; refreshEsp() end)
-addCmd("antiafk", "Anti AFK", function() cfg.antiAfk = not cfg.antiAfk end)
-addCmd("hidegui", "Ocultar interfaz Roblox", function() pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end) end)
-addCmd("showgui", "Mostrar interfaz Roblox", function() pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end) end)
-addCmd("alias", "Crear alias [nuevo] [cmd]", function(a)
-	if a[1] and a[2] and cmds[string.lower(a[2])] then cfg.aliases[string.lower(a[1])] = string.lower(a[2]) end
-end)
-addCmd("clearparts", "Borrar partes creadas", function()
-	for _, o in ipairs(Workspace:GetChildren()) do
-		if o.Name == "GBY_Plat" or o.Name == "GBY_Float" or o.Name == "GBY_Step" then o:Destroy() end
-	end
-	if floatPart then floatPart:Destroy(); floatPart = nil end
-end)
-addCmd("stopall", "Detener todo y resetear", function()
-	stopFly(); setNoclip(false); cfg.esp = false; cfg.highlight = false; refreshEsp()
-	cfg.spinSpeed = 0; cfg.god = false; cfg.infJump = false; cfg.clickTp = false
-	cfg.freeze = false; cfg.sit = false; cfg.float = false; cfg.airWalk = false
-	cfg.jetpack = false; cfg.bhop = false; cfg.autoJump = false; cfg.antiAfk = false
-	if floatPart then floatPart:Destroy(); floatPart = nil end
-	local _, hum, root = rig()
-	if root then
-		root.Anchored = false
-		root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-	end
-	if hum then
-		hum.WalkSpeed = 16; hum.JumpPower = 50; hum.HipHeight = 0; hum.Sit = false; hum.CameraOffset = Vector3.new(0, 0, 0)
-	end
-end)
-
-for i = 1, 250 do
-	addCmd("ws" .. i, "Velocidad " .. i, function()
-		cfg.walkSpeed = math.clamp(i, 0, 500)
-		local _, hum = rig()
-		if hum then hum.WalkSpeed = cfg.walkSpeed end
-	end)
-end
-for i = 1, 200 do
-	addCmd("jp" .. i, "Salto " .. i, function()
-		cfg.jumpPower = math.clamp(i, 0, 400)
-		local _, hum = rig()
-		if hum then hum.UseJumpPower = true; hum.JumpPower = cfg.jumpPower end
-	end)
-end
-for i = 1, 200 do
-	addCmd("up" .. i, "Subir " .. i .. " studs", function()
-		local _, _, root = rig()
-		if root then root.CFrame = root.CFrame + Vector3.new(0, i, 0) end
-	end)
-end
-for i = 1, 200 do
-	addCmd("fwd" .. i, "Avanzar " .. i .. " studs", function()
-		local _, _, root = rig()
-		if root then root.CFrame = root.CFrame + (root.CFrame.LookVector * i) end
-	end)
-end
-for i = 1, 160 do
-	addCmd("fly" .. i, "Volar a " .. i, function()
-		startFly(i)
-	end)
-end
-
-local function exec(raw)
-	if type(raw) ~= "string" then return end
-	local s = string.match(raw, "^%s*(.-)%s*$")
-	if not s or s == "" then return end
-
-	local p1 = string.sub(s, 1, 1)
-	if p1 == "!" or p1 == "/" or p1 == ";" or p1 == "." then
-		s = string.match(string.sub(s, 2), "^%s*(.-)%s*$") or ""
-	end
-
-	s = string.lower(s)
-	s = string.gsub(s, "^fly%s+speed", "flyspeed")
-	s = string.gsub(s, "^walk%s+speed", "speed")
-	s = string.gsub(s, "^jump%s+power", "jp")
-	s = string.gsub(s, "^hip%s+height", "hipheight")
-	s = string.gsub(s, "^no%s+clip", "noclip")
-	s = string.gsub(s, "^un%s+no%s+clip", "unnoclip")
-	s = string.gsub(s, "^inf%s+jump", "infjump")
-	s = string.gsub(s, "^auto%s+jump", "autojump")
-	s = string.gsub(s, "^anti%s+afk", "antiafk")
-	s = string.gsub(s, "^full%s+bright", "fullbright")
-	s = string.gsub(s, "^no%s+fog", "nofog")
-	s = string.gsub(s, "^no%s+shadows", "noshadows")
-	s = string.gsub(s, "^click%s+tp", "clicktp")
-	s = string.gsub(s, "^big%s+head", "bighead")
-	s = string.gsub(s, "^zize", "scale")
-	s = string.gsub(s, "^size", "scale")
-	s = string.gsub(s, "%s+", " ")
-	s = string.match(s, "^%s*(.-)%s*$") or ""
-
-	local parts = {}
-	for tok in string.gmatch(s, "%S+") do table.insert(parts, tok) end
-	if #parts == 0 then return end
-
-	local name = cfg.aliases[parts[1]] or parts[1]
-	local args = {}
-	for i = 2, #parts do table.insert(args, parts[i]) end
-
-	local fn = cmds[name]
-	if fn then
-		local ok, err = pcall(fn, args)
-		if ok then
-			pushLog("!" .. name .. (#args > 0 and (" " .. table.concat(args, " ")) or ""), Color3.fromRGB(115, 235, 175))
-		else
-			pushLog("err: " .. tostring(err), Color3.fromRGB(255, 110, 125))
-		end
-	else
-		pushLog("no cmd: !" .. tostring(parts[1]), Color3.fromRGB(255, 195, 105))
-	end
-end
-
-local function hookChar(c)
-	if not c then return end
-	if flyConn then flyConn:Disconnect(); flyConn = nil end
-	if bv then pcall(function() bv:Destroy() end); bv = nil end
-	if loopConn then loopConn:Disconnect(); loopConn = nil end
-	if spinConn then spinConn:Disconnect(); spinConn = nil end
-
-	task.spawn(function()
-		local hum = c:FindFirstChildOfClass("Humanoid") or c:WaitForChild("Humanoid", 10)
-		local root = c:FindFirstChild("HumanoidRootPart") or c:WaitForChild("HumanoidRootPart", 10)
-		if not hum or not root then return end
-
-		cleanMoverObjects(root)
-		hum.PlatformStand = false
-		root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-		if cfg.walkSpeed ~= 16 then hum.WalkSpeed = cfg.walkSpeed end
-		if cfg.jumpPower ~= 50 then hum.UseJumpPower = true; hum.JumpPower = cfg.jumpPower end
-		if cfg.hipHeight ~= 0 then hum.HipHeight = cfg.hipHeight end
-		if cfg.camOffset ~= Vector3.new(0, 0, 0) then hum.CameraOffset = cfg.camOffset end
-		if cfg.freeze then root.Anchored = true end
-
-		spinConn = RunService.RenderStepped:Connect(function(dt)
-			if cfg.spinSpeed ~= 0 and root and root.Parent then
-				root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(cfg.spinSpeed * 12) * dt, 0)
-			end
-		end)
-
-		loopConn = RunService.Heartbeat:Connect(function()
-			if not root or not root.Parent then return end
-			if cfg.god and hum.Health > 0 and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
-			if cfg.float and floatPart then floatPart.CFrame = CFrame.new(root.Position.X, root.Position.Y - 3.3, root.Position.Z) end
-			if cfg.airWalk and not cfg.fly and UserInputService:IsKeyDown(Enum.KeyCode.Space) and (tick() - cfg.lastStep) >= 0.14 then
-				cfg.lastStep = tick()
-				local st = Instance.new("Part")
-				st.Name = "GBY_Step"
-				st.Size = Vector3.new(5, 0.5, 5)
-				st.Anchored = true
-				st.Transparency = 0.65
-				st.CFrame = CFrame.new(root.Position.X, root.Position.Y - 3.2, root.Position.Z)
-				st.Parent = Workspace
-				task.delay(1.2, function() if st and st.Parent then st:Destroy() end end)
-			end
-			if cfg.jetpack and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-				root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, 42, root.AssemblyLinearVelocity.Z)
-			end
-			if (cfg.bhop or cfg.autoJump) and hum.FloorMaterial ~= Enum.Material.Air and (tick() - cfg.lastJump) >= 0.25 then
-				cfg.lastJump = tick()
-				hum.Jump = true
-			end
-			if cfg.day then Lighting.ClockTime = 14 elseif cfg.night then Lighting.ClockTime = 0 end
-		end)
-	end)
-end
-
-pcall(function()
-	lp.Chatted:Connect(function(m)
-		local p1 = string.sub(m, 1, 1)
-		if p1 == "!" or p1 == "/" or p1 == ";" or p1 == "." then exec(m) end
-	end)
-end)
-
-UserInputService.JumpRequest:Connect(function()
-	if cfg.infJump then
-		local _, hum = rig()
-		if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
-	end
-end)
-
-UserInputService.InputBegan:Connect(function(inp, gp)
-	if gp then return end
-	if inp.KeyCode == Enum.KeyCode.LeftControl and cfg.clickTp then
-		local m = lp:GetMouse()
-		local _, _, root = rig()
-		if m and m.Hit and root then root.CFrame = CFrame.new(m.Hit.Position + Vector3.new(0, 3, 0)) end
-	end
-end)
-
-lp.Idled:Connect(function()
-	if cfg.antiAfk and Workspace.CurrentCamera then
-		Workspace.CurrentCamera.CFrame = Workspace.CurrentCamera.CFrame * CFrame.Angles(0, math.rad(0.01), 0)
-	end
-end)
-
-local oldGui = pgui:FindFirstChild("GBYieldInfinite_UI")
-if oldGui then oldGui:Destroy() end
-
-local sg = Instance.new("ScreenGui")
-sg.Name = "GBYieldInfinite_UI"
-sg.ResetOnSpawn = false
-sg.DisplayOrder = 999
-sg.Parent = pgui
-
-local bubble = Instance.new("TextButton")
-bubble.Name = "GBY_BubbleG"
-bubble.Size = UDim2.fromOffset(46, 46)
-bubble.Position = UDim2.new(0.03, 0, 0.14, 0)
-bubble.BackgroundColor3 = Color3.fromRGB(45, 130, 235)
-bubble.TextColor3 = Color3.new(1, 1, 1)
-bubble.Font = Enum.Font.GothamBold
-bubble.TextSize = 18
-bubble.Text = "G"
-bubble.Visible = false
-bubble.ZIndex = 20
-bubble.Parent = sg
-Instance.new("UICorner", bubble).CornerRadius = UDim.new(1, 0)
-
-local panel = Instance.new("Frame")
-panel.Name = "MainPanel"
-panel.Size = UDim2.fromOffset(340, 285)
-panel.Position = UDim2.new(0.04, 0, 0.20, 0)
-panel.BackgroundColor3 = Color3.fromRGB(16, 20, 29)
-panel.BorderSizePixel = 0
-panel.ClipsDescendants = true
-panel.Parent = sg
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
-
-local bar = Instance.new("TextButton")
-bar.Name = "DragBar"
-bar.Size = UDim2.new(1, 0, 0, 32)
-bar.BackgroundColor3 = Color3.fromRGB(28, 36, 52)
-bar.BorderSizePixel = 0
-bar.Text = ""
-bar.AutoButtonColor = false
-bar.Parent = panel
-Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 10)
-
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -64, 1, 0)
-title.Position = UDim2.fromOffset(10, 0)
-title.BackgroundTransparency = 1
-title.Font = Enum.Font.GothamBold
-title.TextSize = 11
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.new(1, 1, 1)
-title.Text = "GBYieldInfinite (" .. tostring(#cfg.cmdMeta) .. " cmds)"
-title.Parent = bar
-
-local minB = Instance.new("TextButton")
-minB.Name = "MinBtn"
-minB.Size = UDim2.fromOffset(22, 22)
-minB.Position = UDim2.new(1, -50, 0.5, -11)
-minB.BackgroundColor3 = Color3.fromRGB(55, 70, 95)
-minB.TextColor3 = Color3.new(1, 1, 1)
-minB.Font = Enum.Font.GothamBold
-minB.TextSize = 13
-minB.Text = "-"
-minB.ZIndex = 5
-minB.Parent = bar
-Instance.new("UICorner", minB).CornerRadius = UDim.new(0, 5)
-
-local closeB = Instance.new("TextButton")
-closeB.Name = "CloseBtn"
-closeB.Size = UDim2.fromOffset(22, 22)
-closeB.Position = UDim2.new(1, -25, 0.5, -11)
-closeB.BackgroundColor3 = Color3.fromRGB(185, 55, 70)
-closeB.TextColor3 = Color3.new(1, 1, 1)
-closeB.Font = Enum.Font.GothamBold
-closeB.TextSize = 12
-closeB.Text = "X"
-closeB.ZIndex = 5
-closeB.Parent = bar
-Instance.new("UICorner", closeB).CornerRadius = UDim.new(0, 5)
-
-local function attachDrag(target, handle)
-	local dragging = false
-	local startMouse = Vector2.new(0, 0)
-	local startGuiPos = target.Position
-
-	handle.InputBegan:Connect(function(inp)
-		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-			dragging = true
-			startMouse = Vector2.new(inp.Position.X, inp.Position.Y)
-			startGuiPos = target.Position
-		end
-	end)
-
-	handle.InputEnded:Connect(function(inp)
-		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-			dragging = false
-		end
-	end)
-
-	UserInputService.InputChanged:Connect(function(inp)
-		if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
-			local delta = Vector2.new(inp.Position.X, inp.Position.Y) - startMouse
-			target.Position = UDim2.new(
-				startGuiPos.X.Scale,
-				startGuiPos.X.Offset + delta.X,
-				startGuiPos.Y.Scale,
-				startGuiPos.Y.Offset + delta.Y
-			)
-		end
-	end)
-end
-
-attachDrag(panel, bar)
-attachDrag(bubble, bubble)
-
-setPanelOpenFn = function(open)
-	cfg.panelOpen = open
-	if open then
-		bubble.Visible = false
-		panel.Visible = true
-		panel.Size = UDim2.fromOffset(340, 285)
-	else
-		panel.Visible = false
-		bubble.Position = UDim2.new(panel.Position.X.Scale, panel.Position.X.Offset, panel.Position.Y.Scale, panel.Position.Y.Offset)
-		bubble.Size = UDim2.fromOffset(46, 46)
-		bubble.Visible = true
-	end
-end
-
-bubble.MouseButton1Click:Connect(function() setPanelOpenFn(true) end)
-minB.MouseButton1Click:Connect(function() setPanelOpenFn(false) end)
-closeB.MouseButton1Click:Connect(function() setPanelOpenFn(false) end)
-
-local body = Instance.new("Frame")
-body.Size = UDim2.new(1, -14, 1, -40)
-body.Position = UDim2.fromOffset(7, 36)
-body.BackgroundTransparency = 1
-body.Parent = panel
-
-local box = Instance.new("TextBox")
-box.Size = UDim2.new(1, -62, 0, 25)
-box.BackgroundColor3 = Color3.fromRGB(30, 38, 54)
-box.TextColor3 = Color3.new(1, 1, 1)
-box.Font = Enum.Font.Code
-box.TextSize = 11
-box.PlaceholderText = "!fly 80, !walk speed 45..."
-box.Text = "!"
-box.ClearTextOnFocus = false
-box.Parent = body
-Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
-
-local runB = Instance.new("TextButton")
-runB.Size = UDim2.fromOffset(56, 25)
-runB.Position = UDim2.new(1, -56, 0, 0)
-runB.BackgroundColor3 = Color3.fromRGB(50, 130, 225)
-runB.Font = Enum.Font.GothamBold
-runB.TextSize = 11
-runB.TextColor3 = Color3.new(1, 1, 1)
-runB.Text = "RUN"
-runB.Parent = body
-Instance.new("UICorner", runB).CornerRadius = UDim.new(0, 6)
-
-runB.MouseButton1Click:Connect(function() exec(box.Text) end)
-box.FocusLost:Connect(function(ent) if ent then exec(box.Text) end end)
-
-local searchBox = Instance.new("TextBox")
-searchBox.Size = UDim2.new(1, 0, 0, 23)
-searchBox.Position = UDim2.fromOffset(0, 29)
-searchBox.BackgroundColor3 = Color3.fromRGB(24, 31, 45)
-searchBox.TextColor3 = Color3.fromRGB(165, 225, 255)
-searchBox.Font = Enum.Font.Code
-searchBox.TextSize = 10
-searchBox.PlaceholderText = "Filtrar comandos (ej: fly, speed, ws50, esp, tp)..."
-searchBox.Text = ""
-searchBox.ClearTextOnFocus = false
-searchBox.Parent = body
-Instance.new("UICorner", searchBox).CornerRadius = UDim.new(0, 5)
-
-local tabRow = Instance.new("Frame")
-tabRow.Size = UDim2.new(1, 0, 0, 20)
-tabRow.Position = UDim2.fromOffset(0, 56)
-tabRow.BackgroundTransparency = 1
-tabRow.Parent = body
-
-local tabCmds = Instance.new("TextButton")
-tabCmds.Size = UDim2.new(0.49, 0, 1, 0)
-tabCmds.BackgroundColor3 = Color3.fromRGB(55, 115, 200)
-tabCmds.Font = Enum.Font.GothamBold
-tabCmds.TextSize = 10
-tabCmds.TextColor3 = Color3.new(1, 1, 1)
-tabCmds.Text = "LISTA (" .. tostring(#cfg.cmdMeta) .. ")"
-tabCmds.Parent = tabRow
-Instance.new("UICorner", tabCmds).CornerRadius = UDim.new(0, 5)
-
-local tabLog = Instance.new("TextButton")
-tabLog.Size = UDim2.new(0.49, 0, 1, 0)
-tabLog.Position = UDim2.new(0.51, 0, 0, 0)
-tabLog.BackgroundColor3 = Color3.fromRGB(36, 46, 66)
-tabLog.Font = Enum.Font.GothamBold
-tabLog.TextSize = 10
-tabLog.TextColor3 = Color3.new(1, 1, 1)
-tabLog.Text = "LOG"
-tabLog.Parent = tabRow
-Instance.new("UICorner", tabLog).CornerRadius = UDim.new(0, 5)
-
-local cmdScroll = Instance.new("ScrollingFrame")
-cmdScroll.Size = UDim2.new(1, 0, 1, -80)
-cmdScroll.Position = UDim2.fromOffset(0, 80)
-cmdScroll.BackgroundColor3 = Color3.fromRGB(20, 25, 36)
-cmdScroll.BorderSizePixel = 0
-cmdScroll.ScrollBarThickness = 5
-cmdScroll.ScrollingDirection = Enum.ScrollingDirection.Y
-cmdScroll.Parent = body
-Instance.new("UICorner", cmdScroll).CornerRadius = UDim.new(0, 6)
-
-local cmdLayout = Instance.new("UIListLayout")
-cmdLayout.Padding = UDim.new(0, 2)
-cmdLayout.Parent = cmdScroll
-
-local rowLabels = {}
-for _, item in ipairs(cfg.cmdMeta) do
-	local rowLbl = Instance.new("TextLabel")
-	rowLbl.Size = UDim2.new(1, -10, 0, 21)
-	rowLbl.BackgroundColor3 = Color3.fromRGB(30, 38, 52)
-	rowLbl.BorderSizePixel = 0
-	rowLbl.Font = Enum.Font.Code
-	rowLbl.TextSize = 10
-	rowLbl.TextXAlignment = Enum.TextXAlignment.Left
-	rowLbl.TextColor3 = Color3.fromRGB(225, 240, 255)
-	rowLbl.Text = " !" .. item.name .. " - " .. item.desc
-	rowLbl.Parent = cmdScroll
-	Instance.new("UICorner", rowLbl).CornerRadius = UDim.new(0, 4)
-
-	table.insert(rowLabels, { lbl = rowLbl, key = string.lower(item.name .. " " .. item.desc) })
-end
-
-local function rebuildCmdList(filterText)
-	local q = string.match(string.lower(tostring(filterText or "")), "^%s*(.-)%s*$") or ""
-	local visibleCount = 0
-	for _, entry in ipairs(rowLabels) do
-		local match = (q == "") or (string.find(entry.key, q, 1, true) ~= nil)
-		entry.lbl.Visible = match
-		if match then visibleCount = visibleCount + 1 end
-	end
-	cmdScroll.CanvasSize = UDim2.new(0, 0, 0, visibleCount * 23 + 8)
-	cmdScroll.CanvasPosition = Vector2.new(0, 0)
-end
-
-searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-	rebuildCmdList(searchBox.Text)
-end)
-
-rebuildCmdList("")
-
-local logScroll = Instance.new("ScrollingFrame")
-logScroll.Size = UDim2.new(1, 0, 1, -80)
-logScroll.Position = UDim2.fromOffset(0, 80)
-logScroll.BackgroundColor3 = Color3.fromRGB(20, 25, 36)
-logScroll.BorderSizePixel = 0
-logScroll.ScrollBarThickness = 5
-logScroll.ScrollingDirection = Enum.ScrollingDirection.Y
-logScroll.Visible = false
-logScroll.Parent = body
-Instance.new("UICorner", logScroll).CornerRadius = UDim.new(0, 6)
-
-local logLayout = Instance.new("UIListLayout")
-logLayout.Padding = UDim.new(0, 2)
-logLayout.Parent = logScroll
-
-tabCmds.MouseButton1Click:Connect(function()
-	cmdScroll.Visible = true
-	logScroll.Visible = false
-	tabCmds.BackgroundColor3 = Color3.fromRGB(55, 115, 200)
-	tabLog.BackgroundColor3 = Color3.fromRGB(36, 46, 66)
-end)
-
-tabLog.MouseButton1Click:Connect(function()
-	cmdScroll.Visible = false
-	logScroll.Visible = true
-	tabLog.BackgroundColor3 = Color3.fromRGB(55, 115, 200)
-	tabCmds.BackgroundColor3 = Color3.fromRGB(36, 46, 66)
-end)
-
-logFn = function(msg, col)
-	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1, -8, 0, 16)
-	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.Code
-	l.TextSize = 10
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextColor3 = col or Color3.fromRGB(190, 220, 245)
-	l.Text = "> " .. msg
-	l.Parent = logScroll
-	logScroll.CanvasSize = UDim2.new(0, 0, 0, logLayout.AbsoluteContentSize.Y + 8)
-	logScroll.CanvasPosition = Vector2.new(0, math.max(0, logLayout.AbsoluteContentSize.Y - logScroll.AbsoluteSize.Y))
-end
-
-pushLog("GBYieldInfinite listo (" .. tostring(#cfg.cmdMeta) .. " cmds)", Color3.fromRGB(115, 235, 175))
-
-if lp.Character then hookChar(lp.Character) end
-lp.CharacterAdded:Connect(hookChar)
+addCmd("airwalk", "Walk in midair", function() cfg.airWalk = not cfg.airWalk end)
+addCmd("unairwalk
