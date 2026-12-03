@@ -15,6 +15,9 @@ end
 local pgui = lp:WaitForChild("PlayerGui")
 
 local cfg = {
+	name = "GBYieldInfinite",
+	profile = 2333,
+	prefix = "!",
 	fly = false,
 	flySpeed = 75,
 	noclip = false,
@@ -63,9 +66,21 @@ local cfg = {
 local flyConn, noclipConn, loopConn, spinConn, bv, floatPart
 local logFn, setPanelOpenFn = nil, nil
 
+local function notify(title, text)
+	pcall(function()
+		StarterGui:SetCore("SendNotification", {
+			Title = tostring(title),
+			Text = tostring(text),
+			Duration = 4,
+		})
+	end)
+end
+
 local function pushLog(msg, col)
 	if logFn then
 		pcall(logFn, tostring(msg), col)
+	else
+		print("[GBY]", tostring(msg))
 	end
 end
 
@@ -162,6 +177,40 @@ local function setNoclip(on)
 				if part:IsA("BasePart") then part.CanCollide = false end
 			end
 		end)
+	end
+end
+
+local function applyLighting()
+	if cfg.fullbright then
+		Lighting.Brightness = 2.5
+		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+	else
+		Lighting.Brightness = cfg.saved.bright
+		Lighting.Ambient = cfg.saved.ambient
+		Lighting.OutdoorAmbient = cfg.saved.outdoor
+	end
+
+	if cfg.noFog then
+		Lighting.FogStart = 1e6
+		Lighting.FogEnd = 1e6
+	else
+		Lighting.FogStart = cfg.saved.fogStart
+		Lighting.FogEnd = cfg.saved.fogEnd
+	end
+
+	if cfg.day then
+		Lighting.ClockTime = 14
+	elseif cfg.night then
+		Lighting.ClockTime = 0
+	else
+		Lighting.ClockTime = cfg.saved.clock
+	end
+
+	if cfg.noShadows then
+		Lighting.GlobalShadows = false
+	else
+		Lighting.GlobalShadows = cfg.saved.shadows
 	end
 end
 
@@ -323,4 +372,207 @@ addCmd("unfloat", "Disable floating floor", function()
 	if floatPart then floatPart:Destroy(); floatPart = nil end
 end)
 addCmd("airwalk", "Walk in midair", function() cfg.airWalk = not cfg.airWalk end)
-addCmd("unairwalk
+addCmd("unairwalk", "Disable airwalk", function() cfg.airWalk = false end)
+addCmd("jetpack", "Jetpack boost toggle", function() cfg.jetpack = not cfg.jetpack end)
+addCmd("bhop", "Bunny hop toggle", function() cfg.bhop = not cfg.bhop end)
+addCmd("autojump", "Auto jump toggle", function() cfg.autoJump = not cfg.autoJump end)
+addCmd("antiafk", "Anti-AFK toggle", function() cfg.antiAfk = not cfg.antiAfk end)
+addCmd("esp", "Player name ESP toggle", function()
+	cfg.esp = not cfg.esp
+	refreshEsp()
+end)
+addCmd("highlight", "Player highlight toggle", function()
+	cfg.highlight = not cfg.highlight
+	refreshEsp()
+end)
+addCmd("fov", "Camera FOV [40-120]", function(a)
+	cfg.fov = math.clamp(tonumber(a[1]) or 70, 40, 120)
+	if Workspace.CurrentCamera then
+		Workspace.CurrentCamera.FieldOfView = cfg.fov
+	end
+end)
+addCmd("resetfov", "Reset FOV to 70", function()
+	cfg.fov = 70
+	if Workspace.CurrentCamera then
+		Workspace.CurrentCamera.FieldOfView = 70
+	end
+end)
+addCmd("fullbright", "Fullbright toggle", function()
+	cfg.fullbright = not cfg.fullbright
+	applyLighting()
+end)
+addCmd("nofog", "Remove fog toggle", function()
+	cfg.noFog = not cfg.noFog
+	applyLighting()
+end)
+addCmd("day", "Set daylight", function()
+	cfg.day = true
+	cfg.night = false
+	applyLighting()
+end)
+addCmd("night", "Set night", function()
+	cfg.night = true
+	cfg.day = false
+	applyLighting()
+end)
+addCmd("noshadows", "Toggle shadows", function()
+	cfg.noShadows = not cfg.noShadows
+	applyLighting()
+end)
+addCmd("tp", "Teleport to player [name]", function(a)
+	local target = findPlr(a[1])
+	local _, _, root = rig()
+	if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and root then
+		root.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -3)
+	end
+end)
+addCmd("setwp", "Save waypoint [name]", function(a)
+	local name = string.lower(tostring(a[1] or "home"))
+	local _, _, root = rig()
+	if root then
+		cfg.waypoints[name] = root.CFrame
+		notify(cfg.name, "Saved waypoint: " .. name)
+	end
+end)
+addCmd("tpwp", "Teleport to waypoint [name]", function(a)
+	local name = string.lower(tostring(a[1] or "home"))
+	local _, _, root = rig()
+	local cf = cfg.waypoints[name]
+	if cf and root then
+		root.CFrame = cf
+	end
+end)
+addCmd("rejoin", "Rejoin current server", function()
+	TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp)
+end)
+addCmd("cmds", "List commands", function()
+	notify(cfg.name, "Total commands: " .. tostring(#cfg.cmdMeta) .. " | Prefix: " .. cfg.prefix)
+end)
+
+local function runCommandLine(text)
+	if type(text) ~= "string" then return end
+	local clean = text
+	if string.sub(clean, 1, #cfg.prefix) == cfg.prefix then
+		clean = string.sub(clean, #cfg.prefix + 1)
+	end
+	local parts = string.split(clean, " ")
+	local cmdName = string.lower(parts[1] or "")
+	if cmdName == "" then return end
+
+	local resolved = cfg.aliases[cmdName] or cmdName
+	local fn = cmds[resolved]
+	local args = {}
+	for i = 2, #parts do
+		table.insert(args, parts[i])
+	end
+
+	if fn then
+		local ok, err = pcall(fn, args)
+		if not ok then
+			pushLog("Cmd error (" .. resolved .. "): " .. tostring(err), Color3.fromRGB(255, 110, 110))
+		end
+	else
+		pushLog("Unknown command: " .. resolved, Color3.fromRGB(255, 195, 105))
+	end
+end
+
+UserInputService.JumpRequest:Connect(function()
+	if cfg.infJump then
+		local _, hum = rig()
+		if hum then
+			hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+lp.Idled:Connect(function()
+	if cfg.antiAfk then
+		local VirtualUser = game:GetService("VirtualUser")
+		pcall(function()
+			VirtualUser:CaptureController()
+			VirtualUser:ClickButton2(Vector2.new())
+		end)
+	end
+end)
+
+lp.Chatted:Connect(function(msg)
+	if string.sub(msg, 1, #cfg.prefix) == cfg.prefix then
+		runCommandLine(msg)
+	end
+end)
+
+spinConn = RunService.Heartbeat:Connect(function(dt)
+	if cfg.spinSpeed ~= 0 then
+		local _, _, root = rig()
+		if root then
+			root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(cfg.spinSpeed * 15 * dt), 0)
+		end
+	end
+end)
+
+loopConn = RunService.RenderStepped:Connect(function()
+	local _, hum, root = rig()
+	if hum then
+		if cfg.walkSpeed ~= 16 and hum.WalkSpeed ~= cfg.walkSpeed then
+			hum.WalkSpeed = cfg.walkSpeed
+		end
+		if cfg.jumpPower ~= 50 and hum.JumpPower ~= cfg.jumpPower then
+			hum.UseJumpPower = true
+			hum.JumpPower = cfg.jumpPower
+		end
+		if cfg.hipHeight ~= 0 and hum.HipHeight ~= cfg.hipHeight then
+			hum.HipHeight = cfg.hipHeight
+		end
+		if cfg.autoJump and hum.MoveDirection.Magnitude > 0.05 and hum.FloorMaterial ~= Enum.Material.Air then
+			hum.Jump = true
+		end
+		if cfg.bhop and hum.FloorMaterial ~= Enum.Material.Air then
+			hum.Jump = true
+		end
+	end
+
+	if cfg.float and floatPart and root then
+		floatPart.CFrame = CFrame.new(root.Position.X, root.Position.Y - 3.3, root.Position.Z)
+	end
+
+	if cfg.airWalk and root then
+		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+			root.CFrame = root.CFrame * CFrame.new(0, 0.35, 0)
+		end
+	end
+
+	if cfg.jetpack and root and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+		root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, math.clamp(root.AssemblyLinearVelocity.Y + 4, -50, 85), root.AssemblyLinearVelocity.Z)
+	end
+
+	if Workspace.CurrentCamera and cfg.fov ~= 70 and Workspace.CurrentCamera.FieldOfView ~= cfg.fov then
+		Workspace.CurrentCamera.FieldOfView = cfg.fov
+	end
+end)
+
+Players.PlayerAdded:Connect(function()
+	if cfg.esp or cfg.highlight then
+		task.wait(1)
+		refreshEsp()
+	end
+end)
+
+lp.CharacterAdded:Connect(function()
+	task.wait(0.3)
+	stopFly()
+	setNoclip(false)
+	cfg.freeze = false
+	cfg.spinSpeed = 0
+	local _, hum, root = rig()
+	if root then root.Anchored = false end
+	if hum then
+		if cfg.walkSpeed ~= 16 then hum.WalkSpeed = cfg.walkSpeed end
+		if cfg.jumpPower ~= 50 then hum.UseJumpPower = true; hum.JumpPower = cfg.jumpPower end
+		if cfg.hipHeight ~= 0 then hum.HipHeight = cfg.hipHeight end
+	end
+	if cfg.esp or cfg.highlight then
+		refreshEsp()
+	end
+end)
+
+notify(cfg.name, "Loaded (Profile " .. tostring(cfg.profile) .. " | Prefix '" .. cfg.prefix .. "')")
