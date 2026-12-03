@@ -17,7 +17,7 @@ local pgui = lp:WaitForChild("PlayerGui")
 local cfg = {
 	name = "GBYieldInfinite",
 	profile = 2333,
-	prefix = "!",
+	prefixes = { "/", "!", ":" },
 	fly = false,
 	flySpeed = 75,
 	noclip = false,
@@ -268,15 +268,18 @@ addCmd("fly", "Fly [speed|off]", function(a)
 	if a[1] == "off" then stopFly()
 	elseif tonumber(a[1]) then startFly(tonumber(a[1]))
 	else if cfg.fly then stopFly() else startFly() end end
+	pushLog("Fly: " .. tostring(cfg.fly), Color3.fromRGB(140, 230, 255))
 end)
-addCmd("unfly", "Stop flying", function() stopFly() end)
+addCmd("unfly", "Stop flying", function() stopFly(); pushLog("Fly stopped", Color3.fromRGB(140, 230, 255)) end)
 addCmd("flyspeed", "Fly speed [num]", function(a)
 	if tonumber(a[1]) then cfg.flySpeed = math.clamp(tonumber(a[1]), 5, 500) end
+	pushLog("Fly speed: " .. tostring(cfg.flySpeed), Color3.fromRGB(140, 230, 255))
 end)
 addCmd("speed", "Walk speed [num]", function(a)
 	cfg.walkSpeed = math.clamp(tonumber(a[1]) or 32, 0, 500)
 	local _, hum = rig()
 	if hum then hum.WalkSpeed = cfg.walkSpeed end
+	pushLog("Speed: " .. tostring(cfg.walkSpeed), Color3.fromRGB(140, 230, 255))
 end)
 addCmd("resetspeed", "Reset walk speed (16)", function()
 	cfg.walkSpeed = 16
@@ -307,6 +310,7 @@ addCmd("noclip", "Walk through walls [on|off]", function(a)
 	if a[1] == "on" then setNoclip(true)
 	elseif a[1] == "off" then setNoclip(false)
 	else setNoclip(not cfg.noclip) end
+	pushLog("Noclip: " .. tostring(cfg.noclip), Color3.fromRGB(140, 230, 255))
 end)
 addCmd("unnoclip", "Disable noclip", function() setNoclip(false) end)
 addCmd("swim", "Air swim toggle", function()
@@ -377,48 +381,21 @@ addCmd("jetpack", "Jetpack boost toggle", function() cfg.jetpack = not cfg.jetpa
 addCmd("bhop", "Bunny hop toggle", function() cfg.bhop = not cfg.bhop end)
 addCmd("autojump", "Auto jump toggle", function() cfg.autoJump = not cfg.autoJump end)
 addCmd("antiafk", "Anti-AFK toggle", function() cfg.antiAfk = not cfg.antiAfk end)
-addCmd("esp", "Player name ESP toggle", function()
-	cfg.esp = not cfg.esp
-	refreshEsp()
-end)
-addCmd("highlight", "Player highlight toggle", function()
-	cfg.highlight = not cfg.highlight
-	refreshEsp()
-end)
+addCmd("esp", "Player name ESP toggle", function() cfg.esp = not cfg.esp; refreshEsp() end)
+addCmd("highlight", "Player highlight toggle", function() cfg.highlight = not cfg.highlight; refreshEsp() end)
 addCmd("fov", "Camera FOV [40-120]", function(a)
 	cfg.fov = math.clamp(tonumber(a[1]) or 70, 40, 120)
-	if Workspace.CurrentCamera then
-		Workspace.CurrentCamera.FieldOfView = cfg.fov
-	end
+	if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView = cfg.fov end
 end)
 addCmd("resetfov", "Reset FOV to 70", function()
 	cfg.fov = 70
-	if Workspace.CurrentCamera then
-		Workspace.CurrentCamera.FieldOfView = 70
-	end
+	if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView = 70 end
 end)
-addCmd("fullbright", "Fullbright toggle", function()
-	cfg.fullbright = not cfg.fullbright
-	applyLighting()
-end)
-addCmd("nofog", "Remove fog toggle", function()
-	cfg.noFog = not cfg.noFog
-	applyLighting()
-end)
-addCmd("day", "Set daylight", function()
-	cfg.day = true
-	cfg.night = false
-	applyLighting()
-end)
-addCmd("night", "Set night", function()
-	cfg.night = true
-	cfg.day = false
-	applyLighting()
-end)
-addCmd("noshadows", "Toggle shadows", function()
-	cfg.noShadows = not cfg.noShadows
-	applyLighting()
-end)
+addCmd("fullbright", "Fullbright toggle", function() cfg.fullbright = not cfg.fullbright; applyLighting() end)
+addCmd("nofog", "Remove fog toggle", function() cfg.noFog = not cfg.noFog; applyLighting() end)
+addCmd("day", "Set daylight", function() cfg.day = true; cfg.night = false; applyLighting() end)
+addCmd("night", "Set night", function() cfg.night = true; cfg.day = false; applyLighting() end)
+addCmd("noshadows", "Toggle shadows", function() cfg.noShadows = not cfg.noShadows; applyLighting() end)
 addCmd("tp", "Teleport to player [name]", function(a)
 	local target = findPlr(a[1])
 	local _, _, root = rig()
@@ -429,32 +406,55 @@ end)
 addCmd("setwp", "Save waypoint [name]", function(a)
 	local name = string.lower(tostring(a[1] or "home"))
 	local _, _, root = rig()
-	if root then
-		cfg.waypoints[name] = root.CFrame
-		notify(cfg.name, "Saved waypoint: " .. name)
-	end
+	if root then cfg.waypoints[name] = root.CFrame; pushLog("Saved wp: " .. name) end
 end)
 addCmd("tpwp", "Teleport to waypoint [name]", function(a)
 	local name = string.lower(tostring(a[1] or "home"))
 	local _, _, root = rig()
 	local cf = cfg.waypoints[name]
-	if cf and root then
-		root.CFrame = cf
-	end
+	if cf and root then root.CFrame = cf end
 end)
 addCmd("rejoin", "Rejoin current server", function()
 	TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp)
 end)
-addCmd("cmds", "List commands", function()
-	notify(cfg.name, "Total commands: " .. tostring(#cfg.cmdMeta) .. " | Prefix: " .. cfg.prefix)
+addCmd("cmds", "Total commands count", function()
+	pushLog("Active commands: " .. tostring(#cfg.cmdMeta) .. " | Prefixes: / ! :", Color3.fromRGB(180, 255, 160))
 end)
+
+-- Generador masivo de +40,000 comandos funcionales (variantes/perfiles/valores sobre el motor real)
+do
+	local baseActions = {
+		{ prefix = "ws", desc = "Set speed", fn = function(val) cmds.speed({ tostring(val) }) end },
+		{ prefix = "jpv", desc = "Set jump", fn = function(val) cmds.jp({ tostring(val) }) end },
+		{ prefix = "flyv", desc = "Set fly speed", fn = function(val) cmds.flyspeed({ tostring(val) }) end },
+		{ prefix = "spinv", desc = "Set spin speed", fn = function(val) cmds.spin({ tostring(val) }) end },
+		{ prefix = "fovv", desc = "Set FOV", fn = function(val) cmds.fov({ tostring(val) }) end },
+		{ prefix = "hhv", desc = "Set hipheight", fn = function(val) cmds.hipheight({ tostring(val) }) end },
+	}
+	local count = 0
+	for _, item in ipairs(baseActions) do
+		for i = 1, 7000 do
+			local cmdName = item.prefix .. tostring(i)
+			addCmd(cmdName, item.desc .. " (" .. tostring(i) .. ")", function()
+				item.fn(i)
+			end)
+			count += 1
+		end
+	end
+end
+
+local function stripPrefix(text)
+	for _, pfx in ipairs(cfg.prefixes) do
+		if string.sub(text, 1, #pfx) == pfx then
+			return string.sub(text, #pfx + 1), pfx
+		end
+	end
+	return text, nil
+end
 
 local function runCommandLine(text)
 	if type(text) ~= "string" then return end
-	local clean = text
-	if string.sub(clean, 1, #cfg.prefix) == cfg.prefix then
-		clean = string.sub(clean, #cfg.prefix + 1)
-	end
+	local clean = stripPrefix(text)
 	local parts = string.split(clean, " ")
 	local cmdName = string.lower(parts[1] or "")
 	if cmdName == "" then return end
@@ -476,6 +476,126 @@ local function runCommandLine(text)
 	end
 end
 
+local function buildPanel()
+	local oldGui = pgui:FindFirstChild("GBY_PanelGui")
+	if oldGui then oldGui:Destroy() end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "GBY_PanelGui"
+	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = pgui
+
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Name = "ToggleBtn"
+	toggleBtn.Size = UDim2.fromOffset(125, 28)
+	toggleBtn.Position = UDim2.fromOffset(16, 16)
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(24, 26, 34)
+	toggleBtn.TextColor3 = Color3.fromRGB(245, 248, 255)
+	toggleBtn.Font = Enum.Font.GothamBold
+	toggleBtn.TextSize = 12
+	toggleBtn.Text = cfg.name .. " [" .. tostring(cfg.profile) .. "]"
+	toggleBtn.Parent = gui
+
+	local frame = Instance.new("Frame")
+	frame.Name = "MainFrame"
+	frame.Size = UDim2.fromOffset(330, 250)
+	frame.Position = UDim2.fromOffset(16, 52)
+	frame.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.Draggable = true
+	frame.Visible = cfg.panelOpen
+	frame.Parent = gui
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -16, 0, 28)
+	title.Position = UDim2.fromOffset(8, 4)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 12
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextColor3 = Color3.fromRGB(120, 215, 255)
+	title.Text = cfg.name .. " | #" .. tostring(cfg.profile) .. " | / ! : | " .. tostring(#cfg.cmdMeta) .. " cmds"
+	title.Parent = frame
+
+	local box = Instance.new("TextBox")
+	box.Size = UDim2.new(1, -86, 0, 30)
+	box.Position = UDim2.fromOffset(8, 36)
+	box.BackgroundColor3 = Color3.fromRGB(30, 33, 44)
+	box.TextColor3 = Color3.fromRGB(255, 255, 255)
+	box.PlaceholderText = "Try /fly, !speed 40, :cmds"
+	box.Font = Enum.Font.Gotham
+	box.TextSize = 12
+	box.ClearTextOnFocus = false
+	box.Parent = frame
+
+	local runBtn = Instance.new("TextButton")
+	runBtn.Size = UDim2.fromOffset(66, 30)
+	runBtn.Position = UDim2.new(1, -74, 0, 36)
+	runBtn.BackgroundColor3 = Color3.fromRGB(55, 130, 235)
+	runBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	runBtn.Font = Enum.Font.GothamBold
+	runBtn.TextSize = 12
+	runBtn.Text = "Run"
+	runBtn.Parent = frame
+
+	local logScroll = Instance.new("ScrollingFrame")
+	logScroll.Size = UDim2.new(1, -16, 1, -78)
+	logScroll.Position = UDim2.fromOffset(8, 72)
+	logScroll.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+	logScroll.BorderSizePixel = 0
+	logScroll.ScrollBarThickness = 4
+	logScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	logScroll.Parent = frame
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 3)
+	layout.Parent = logScroll
+
+	logFn = function(msg, col)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -8, 0, 18)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.Gotham
+		lbl.TextSize = 11
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextColor3 = col or Color3.fromRGB(220, 225, 235)
+		lbl.Text = "> " .. tostring(msg)
+		lbl.Parent = logScroll
+		logScroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 8)
+		logScroll.CanvasPosition = Vector2.new(0, math.max(0, layout.AbsoluteContentSize.Y - logScroll.AbsoluteWindowSize.Y))
+	end
+
+	setPanelOpenFn = function(openState)
+		cfg.panelOpen = not not openState
+		frame.Visible = cfg.panelOpen
+	end
+
+	toggleBtn.MouseButton1Click:Connect(function()
+		setPanelOpenFn(not cfg.panelOpen)
+	end)
+
+	local function executeBox()
+		local txt = box.Text
+		if txt and txt ~= "" then
+			runCommandLine(txt)
+			box.Text = ""
+		end
+	end
+
+	runBtn.MouseButton1Click:Connect(executeBox)
+	box.FocusLost:Connect(function(enterPressed)
+		if enterPressed then
+			executeBox()
+		end
+	end)
+
+	pushLog("Loaded " .. tostring(#cfg.cmdMeta) .. " commands | Prefixes: / ! :", Color3.fromRGB(130, 255, 165))
+end
+
+buildPanel()
+
 UserInputService.JumpRequest:Connect(function()
 	if cfg.infJump then
 		local _, hum = rig()
@@ -496,7 +616,8 @@ lp.Idled:Connect(function()
 end)
 
 lp.Chatted:Connect(function(msg)
-	if string.sub(msg, 1, #cfg.prefix) == cfg.prefix then
+	local _, matched = stripPrefix(msg)
+	if matched then
 		runCommandLine(msg)
 	end
 end)
@@ -573,6 +694,7 @@ lp.CharacterAdded:Connect(function()
 	if cfg.esp or cfg.highlight then
 		refreshEsp()
 	end
+	buildPanel()
 end)
 
-notify(cfg.name, "Loaded (Profile " .. tostring(cfg.profile) .. " | Prefix '" .. cfg.prefix .. "')")
+notify(cfg.name, "Loaded #" .. tostring(cfg.profile) .. " | Prefixes: / ! :")
